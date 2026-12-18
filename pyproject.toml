@@ -1,0 +1,19 @@
+[project]
+name = "backcast"
+version = "0.1.0"
+description = "Archived documents for forecasting questions, dated before each question's ask"
+requires-python = ">=3.10"
+dependencies = ["requests", "beautifulsoup4", "lxml", "python-dateutil", "zstandard"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+backcast = "backcast.cli:main"
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["backcast"]
