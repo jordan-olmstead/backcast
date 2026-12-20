@@ -21,7 +21,7 @@ Never put a question's outcome, resolution date or market price into its spec: t
 
 ## Task: run an eval
 
-1. Run `backcast bench run BATCH --model M --docs D` without `--go` and report the plan and its cost.
+1. Run `backcast bench run BATCH --model M [--docs D]` without `--go` and report the plan and its cost.
 2. Add `--go` only after the user approves the spend. Start with `--limit 5`.
 3. Run `backcast bench score BATCH`. Compare two runs with `--compare`, and report the interval with the gap.
 

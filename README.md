@@ -12,17 +12,17 @@ source .venv/bin/activate && pytest -q
 
 ## Run an eval
 
-`bench/nov2026` holds 148 resolved questions, their documents and the answers of 16 models.
+`bench/2026-11-22` holds 148 resolved questions, asked from 2026-09-01 to 2026-11-13, with their documents and the answers of 16 models.
 
 ```sh
-backcast bench score bench/nov2026                                      # Brier scores against the market
-backcast bench run bench/nov2026 --model MODEL --docs search            # plan only, sends nothing
+backcast bench score bench/2026-11-22                                   # Brier scores against the market
+backcast bench run bench/2026-11-22 --model MODEL                       # plan only, sends nothing
 export BACKCAST_LLM_KEY=...                                             # OpenRouter, or set BACKCAST_LLM_URL
-backcast bench run bench/nov2026 --model MODEL --docs search --go       # paid
-backcast bench score bench/nov2026 --compare MODEL.search.hidden MODEL.facts.hidden
+backcast bench run bench/2026-11-22 --model MODEL --go                  # paid
+backcast bench score bench/2026-11-22 --compare MODEL.pages.hidden MODEL.facts.hidden
 ```
 
-`--docs` is `search` (the model searches), `pages` (full pages in the prompt), `facts` (short facts) or `none`.
+`--docs` is `facts` (short dated facts, the default), `pages` (full pages in the prompt), `search` (the model searches) or `none`.
 `--price` shows the model the market price. In run names, `/` in a model ID becomes `_`.
 
 ## Get documents for new questions
