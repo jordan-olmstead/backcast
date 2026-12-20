@@ -6,7 +6,7 @@ import pytest
 
 from backcast import bench, net, store
 
-BATCH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "bench", "nov2026")
+BATCH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "bench", "2026-11-22")
 
 
 @pytest.fixture(scope="module")
