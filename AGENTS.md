@@ -1,6 +1,6 @@
 # Working in backcast
 
-See `README.md` for the pipeline. Keep machine names, personal paths, credentials and question data from private
+See `README.md` for the commands and `docs/how-it-works.md` for the pipeline. Keep machine names, personal paths, credentials and question data from private
 sources out of git. Run data stays in `data/` and `runs/`, which git ignores.
 
 ## Task: documents for a list of questions
@@ -18,3 +18,11 @@ sources out of git. Run data stays in `data/` and `runs/`, which git ignores.
    report the pass count, the questions that failed and any page that states the outcome.
 
 Never put a question's outcome, resolution date or market price into its spec: the spec selects documents.
+
+## Task: run an eval
+
+1. Run `backcast bench run BATCH --model M --docs D` without `--go` and report the plan and its cost.
+2. Add `--go` only after the user approves the spend. Start with `--limit 5`.
+3. Run `backcast bench score BATCH`. Compare two runs with `--compare`, and report the interval with the gap.
+
+Never show `answers.jsonl` or `baselines.jsonl` to a model that forecasts.

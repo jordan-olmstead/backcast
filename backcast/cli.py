@@ -6,6 +6,8 @@
   backcast report OUT_DIR [QUESTIONS.jsonl]      packet files, reports.jsonl and summary.md
   backcast search --as-of TIME [--question ID] [-k N] QUERY
   backcast read --as-of TIME REF [--offset N]
+  backcast bench run BATCH --model M --docs facts|pages|search|none [--price] [--limit N] [--go]
+  backcast bench score BATCH [--price hidden|shown] [--compare A B]
 
 QUESTIONS.jsonl: one JSON object per line with id, question, asked_at (ISO UTC), and optional rules and spec.
 Other fields (outcome, url, venue...) are kept but never used for retrieval."""
@@ -15,7 +17,7 @@ import json
 import os
 import sys
 
-from . import net, packets, search, spec, store
+from . import bench, net, packets, search, spec, store
 
 
 def load(path):
@@ -139,6 +141,13 @@ def main(argv=None):
     s.add_argument("query", nargs="+"); s.set_defaults(f=cmd_search)
     s = sub.add_parser("read"); s.add_argument("--as-of", required=True); s.add_argument("ref"); s.add_argument("--offset", type=int, default=0)
     s.set_defaults(f=cmd_read)
+    b = sub.add_parser("bench").add_subparsers(dest="bench_cmd", required=True)
+    s = b.add_parser("run"); s.add_argument("batch"); s.add_argument("--model", required=True); s.add_argument("--docs", choices=bench.DOCS, required=True)
+    s.add_argument("--price", action="store_true", help="show the market price"); s.add_argument("--limit", type=int)
+    s.add_argument("--workers", type=int, default=4); s.add_argument("--go", action="store_true", help="make the paid calls")
+    s.set_defaults(f=lambda a: bench.run(a.batch, a.model, a.docs, a.price, a.limit, a.go, a.workers))
+    s = b.add_parser("score"); s.add_argument("batch"); s.add_argument("--price", choices=("hidden", "shown"))
+    s.add_argument("--compare", nargs=2, metavar=("A", "B")); s.set_defaults(f=lambda a: bench.score(a.batch, a.price, a.compare))
     a = p.parse_args(argv)
     a.f(a)
 

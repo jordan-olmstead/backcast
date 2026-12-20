@@ -1,0 +1,148 @@
+{"id": "saxony-anhalt-afd-majority", "outcome": 0, "market_price": 0.16, "odds_range": "low probability", "resolved_at": "2026-09-07T09:32:15Z"}
+{"id": "sweden-tido-majority", "outcome": 0, "market_price": 0.19, "odds_range": "low probability", "resolved_at": "2026-09-17T04:47:57Z"}
+{"id": "russia-duma-united-russia-seats", "outcome": 0, "market_price": 0.455, "odds_range": "coin flip", "resolved_at": "2026-09-21T16:21:09Z"}
+{"id": "berlin-state", "outcome": 1, "market_price": 0.685, "odds_range": "favourite", "resolved_at": "2026-09-21T06:12:04Z"}
+{"id": "mv-state", "outcome": 1, "market_price": 0.825, "odds_range": "high probability", "resolved_at": "2026-09-21T04:19:28Z"}
+{"id": "morocco-legislative", "outcome": 1, "market_price": 0.705, "odds_range": "favourite", "resolved_at": "2026-09-24T14:31:14Z"}
+{"id": "latvia-parliament", "outcome": 1, "market_price": 0.9485, "odds_range": "high probability", "resolved_at": "2026-10-04T05:27:10Z"}
+{"id": "latvia-next-pm", "outcome": 1, "market_price": 0.885, "odds_range": "high probability", "resolved_at": "2026-11-18T01:35:34Z"}
+{"id": "bosnia-bosniak-presidency", "outcome": 1, "market_price": 0.735, "odds_range": "favourite", "resolved_at": "2026-10-06T14:58:39Z"}
+{"id": "bosnia-serb-presidency", "outcome": 1, "market_price": 0.945, "odds_range": "high probability", "resolved_at": "2026-10-06T08:26:12Z"}
+{"id": "bosnia-parliament", "outcome": 1, "market_price": 0.92, "odds_range": "high probability", "resolved_at": "2026-10-26T11:35:51Z"}
+{"id": "french-senate-second", "outcome": 0, "market_price": 0.7, "odds_range": "favourite", "resolved_at": "2026-10-12T16:05:11Z"}
+{"id": "prague-mayor", "outcome": 0, "market_price": 0.485, "odds_range": "coin flip", "resolved_at": "2026-11-19T13:03:44Z"}
+{"id": "kosovo-president", "outcome": 0, "market_price": 0.27, "odds_range": "underdog", "resolved_at": "2026-10-09T00:41:43.696766Z"}
+{"id": "romania-next-pm", "outcome": 1, "market_price": 0.62, "odds_range": "favourite", "resolved_at": "2026-10-20T18:35:26.785348Z"}
+{"id": "south-africa-local", "outcome": 1, "market_price": 0.905, "odds_range": "high probability", "resolved_at": "2026-11-08T19:19:27.05077Z"}
+{"id": "bratislava-mayor", "outcome": 1, "market_price": 0.905, "odds_range": "high probability", "resolved_at": "2026-10-25T17:39:02.344774Z"}
+{"id": "hamilton-mayor", "outcome": 1, "market_price": 0.64, "odds_range": "favourite", "resolved_at": "2026-10-29T00:10:09.98401Z"}
+{"id": "ottawa-mayor", "outcome": 1, "market_price": 0.9, "odds_range": "high probability", "resolved_at": "2026-10-28T15:42:19.983697Z"}
+{"id": "serbia-snap-election-call", "outcome": 1, "market_price": 0.93, "odds_range": "high probability", "resolved_at": "2026-09-09T23:06:25.533415Z"}
+{"id": "tusk-no-confidence", "outcome": 1, "market_price": 0.265, "odds_range": "underdog", "resolved_at": "2026-11-17T20:52:49.660333Z"}
+{"id": "fed-sep", "outcome": 1, "market_price": 0.545, "odds_range": "coin flip", "resolved_at": "2026-09-16T21:40:27Z"}
+{"id": "cbr-sep", "outcome": 1, "market_price": 0.635, "odds_range": "favourite", "resolved_at": "2026-09-11T12:32:52Z"}
+{"id": "brazil-sep", "outcome": 1, "market_price": 0.93, "odds_range": "high probability", "resolved_at": "2026-09-16T22:09:38.396579Z"}
+{"id": "rba-sep", "outcome": 1, "market_price": 0.94, "odds_range": "high probability", "resolved_at": "2026-09-29T12:38:56.45084Z"}
+{"id": "colombia-sep", "outcome": 0, "market_price": 0.69, "odds_range": "favourite", "resolved_at": "2026-09-30T20:53:42Z"}
+{"id": "colombia-oct", "outcome": 1, "market_price": 0.595, "odds_range": "coin flip", "resolved_at": "2026-10-30T20:31:49Z"}
+{"id": "rbi-oct", "outcome": 1, "market_price": 0.79, "odds_range": "favourite", "resolved_at": "2026-10-07T07:12:29Z"}
+{"id": "sarb-sep", "outcome": 1, "market_price": 0.5, "odds_range": "coin flip", "resolved_at": "2026-09-23T13:56:18.205356Z"}
+{"id": "czech-nov", "outcome": 0, "market_price": 0.06, "odds_range": "low probability", "resolved_at": "2026-11-05T14:15:47.052786Z"}
+{"id": "indonesia-sep", "outcome": 1, "market_price": 0.73, "odds_range": "favourite", "resolved_at": "2026-09-23T13:08:28.202592Z"}
+{"id": "indonesia-oct", "outcome": 1, "market_price": 0.535, "odds_range": "coin flip", "resolved_at": "2026-10-21T13:08:31.778377Z"}
+{"id": "indonesia-nov", "outcome": 0, "market_price": 0.64, "odds_range": "favourite", "resolved_at": "2026-11-18T14:15:59.56125Z"}
+{"id": "norway-sep", "outcome": 1, "market_price": 0.475, "odds_range": "coin flip", "resolved_at": "2026-09-24T13:00:48.10108Z"}
+{"id": "norway-nov", "outcome": 0, "market_price": 0.18, "odds_range": "low probability", "resolved_at": "2026-11-05T13:58:57.053171Z"}
+{"id": "philippines-oct", "outcome": 0, "market_price": 0.66, "odds_range": "favourite", "resolved_at": "2026-10-22T13:25:50.031768Z"}
+{"id": "poland-sep", "outcome": 1, "market_price": 0.93, "odds_range": "high probability", "resolved_at": "2026-09-09T14:22:15.482301Z"}
+{"id": "poland-oct", "outcome": 1, "market_price": 0.92, "odds_range": "high probability", "resolved_at": "2026-10-07T13:45:47.115726Z"}
+{"id": "riksbank-sep", "outcome": 1, "market_price": 0.88, "odds_range": "high probability", "resolved_at": "2026-09-24T12:58:38.100458Z"}
+{"id": "riksbank-nov", "outcome": 1, "market_price": 0.63, "odds_range": "favourite", "resolved_at": "2026-11-04T12:29:45.646321Z"}
+{"id": "us-cpi-aug", "outcome": 1, "market_price": 0.44, "odds_range": "coin flip", "resolved_at": "2026-09-11T14:32:24Z"}
+{"id": "us-jobs-aug", "outcome": 0, "market_price": 0.265, "odds_range": "underdog", "resolved_at": "2026-09-04T14:33:18Z"}
+{"id": "argentina-inflation-aug", "outcome": 1, "market_price": 0.5435, "odds_range": "coin flip", "resolved_at": "2026-09-10T21:04:07Z"}
+{"id": "argentina-inflation-sep", "outcome": 1, "market_price": 0.55, "odds_range": "coin flip", "resolved_at": "2026-10-13T21:03:48Z"}
+{"id": "argentina-inflation-oct", "outcome": 0, "market_price": 0.48, "odds_range": "coin flip", "resolved_at": "2026-11-12T21:01:34Z"}
+{"id": "canada-gdp-jul", "outcome": 1, "market_price": 0.565, "odds_range": "coin flip", "resolved_at": "2026-09-29T14:32:45Z"}
+{"id": "canada-gdp-aug", "outcome": 1, "market_price": 0.34, "odds_range": "underdog", "resolved_at": "2026-10-30T14:31:40Z"}
+{"id": "mexico-gdp-q3", "outcome": 1, "market_price": 0.4535, "odds_range": "coin flip", "resolved_at": "2026-10-30T14:03:38Z"}
+{"id": "germany-gdp-q3", "outcome": 0, "market_price": 0.46, "odds_range": "coin flip", "resolved_at": "2026-10-30T11:04:38Z"}
+{"id": "korea-gdp-q3", "outcome": 0, "market_price": 0.345, "odds_range": "underdog", "resolved_at": "2026-10-27T01:13:39Z"}
+{"id": "uk-gdp-q3", "outcome": 1, "market_price": 0.4495, "odds_range": "coin flip", "resolved_at": "2026-11-12T09:02:20Z"}
+{"id": "uk-inflation-oct", "outcome": 0, "market_price": 0.565, "odds_range": "coin flip", "resolved_at": "2026-11-18T09:02:06Z"}
+{"id": "brazil-inflation-aug", "outcome": 0, "market_price": 0.32, "odds_range": "underdog", "resolved_at": "2026-09-11T13:57:43.692528Z"}
+{"id": "brazil-inflation-oct", "outcome": 0, "market_price": 0.39, "odds_range": "underdog", "resolved_at": "2026-11-12T14:14:30.260326Z"}
+{"id": "sa-gdp-q2", "outcome": 0, "market_price": 0.465, "odds_range": "coin flip", "resolved_at": "2026-09-08T12:56:55.479269Z"}
+{"id": "sa-unemployment-q3", "outcome": 1, "market_price": 0.68, "odds_range": "favourite", "resolved_at": "2026-11-10T13:53:36.207053Z"}
+{"id": "canada-unemployment-aug", "outcome": 0, "market_price": 0.7, "odds_range": "favourite", "resolved_at": "2026-09-04T13:25:05.531062Z"}
+{"id": "canada-unemployment-oct", "outcome": 1, "market_price": 0.45, "odds_range": "coin flip", "resolved_at": "2026-11-06T14:38:07.051988Z"}
+{"id": "australia-unemployment-aug", "outcome": 1, "market_price": 0.51, "odds_range": "coin flip", "resolved_at": "2026-09-24T02:36:48.205579Z"}
+{"id": "australia-unemployment-oct", "outcome": 1, "market_price": 0.76, "odds_range": "favourite", "resolved_at": "2026-11-19T01:09:20.014295Z"}
+{"id": "china-unemployment-aug", "outcome": 1, "market_price": 0.78, "odds_range": "favourite", "resolved_at": "2026-09-15T02:36:58.44829Z"}
+{"id": "germany-unemployment-sep", "outcome": 0, "market_price": 0.34, "odds_range": "underdog", "resolved_at": "2026-09-30T13:18:08.946707Z"}
+{"id": "mexico-unemployment-aug", "outcome": 1, "market_price": 0.42, "odds_range": "coin flip", "resolved_at": "2026-09-25T13:26:58.097475Z"}
+{"id": "brazil-unemployment-aug", "outcome": 0, "market_price": 0.39, "odds_range": "underdog", "resolved_at": "2026-09-29T14:38:46.448613Z"}
+{"id": "uk-retail-sales-oct", "outcome": 1, "market_price": 0.405, "odds_range": "coin flip", "resolved_at": "2026-11-20T14:25:14.095917Z"}
+{"id": "korea-exports-sep", "outcome": 1, "market_price": 0.585, "odds_range": "coin flip", "resolved_at": "2026-10-01T00:52:36.399327Z"}
+{"id": "sa-inflation-oct", "outcome": 1, "market_price": 0.29, "odds_range": "underdog", "resolved_at": "2026-11-18T14:17:14.56089Z"}
+{"id": "idf-choukine-sep", "outcome": 0, "market_price": 0.1, "odds_range": "low probability", "resolved_at": "2026-10-03T09:33:57Z"}
+{"id": "saudi-action-yemen-sep", "outcome": 1, "market_price": 0.845, "odds_range": "high probability", "resolved_at": "2026-09-15T07:32:10Z"}
+{"id": "war-powers-yemen-sep", "outcome": 0, "market_price": 0.065, "odds_range": "low probability", "resolved_at": "2026-10-15T07:03:25Z"}
+{"id": "moscow-air-traffic", "outcome": 0, "market_price": 0.4605, "odds_range": "coin flip", "resolved_at": "2026-09-20T00:42:24Z"}
+{"id": "caspian-tanker", "outcome": 0, "market_price": 0.057, "odds_range": "low probability", "resolved_at": "2026-10-15T06:44:55Z"}
+{"id": "ukraine-target-moscow", "outcome": 0, "market_price": 0.525, "odds_range": "coin flip", "resolved_at": "2026-09-19T23:26:25Z"}
+{"id": "putin-turkmenistan", "outcome": 0, "market_price": 0.395, "odds_range": "underdog", "resolved_at": "2026-10-13T08:27:59Z"}
+{"id": "us-iran-ceasefire-sep", "outcome": 1, "market_price": 0.45, "odds_range": "coin flip", "resolved_at": "2026-09-15T20:00:07Z"}
+{"id": "trump-milei-meeting-sep", "outcome": 1, "market_price": 0.46, "odds_range": "coin flip", "resolved_at": "2026-10-04T00:32:44Z"}
+{"id": "trump-alsharaa-meeting-sep", "outcome": 1, "market_price": 0.505, "odds_range": "coin flip", "resolved_at": "2026-09-23T02:07:48.201855Z"}
+{"id": "trump-von-der-leyen-call-sep", "outcome": 0, "market_price": 0.465, "odds_range": "coin flip", "resolved_at": "2026-10-04T06:06:13Z"}
+{"id": "nato-drone-sep", "outcome": 1, "market_price": 0.16, "odds_range": "low probability", "resolved_at": "2026-09-19T04:06:52Z"}
+{"id": "nk-tests-sep", "outcome": 0, "market_price": 0.4585, "odds_range": "coin flip", "resolved_at": "2026-10-01T08:35:41Z"}
+{"id": "iran-sanctions-eo", "outcome": 0, "market_price": 0.335, "odds_range": "underdog", "resolved_at": "2026-10-01T11:43:57Z"}
+{"id": "xi-usa", "outcome": 1, "market_price": 0.94, "odds_range": "high probability", "resolved_at": "2026-09-23T22:57:58.208008Z"}
+{"id": "us-china-deal", "outcome": 1, "market_price": 0.555, "odds_range": "coin flip", "resolved_at": "2026-09-24T19:34:28.099118Z"}
+{"id": "china-rare-earth", "outcome": 1, "market_price": 0.15, "odds_range": "low probability", "resolved_at": "2026-09-30T16:55:06.449658Z"}
+{"id": "china-boeing", "outcome": 0, "market_price": 0.72, "odds_range": "favourite", "resolved_at": "2026-10-01T14:01:33.963601Z"}
+{"id": "china-ag", "outcome": 0, "market_price": 0.675, "odds_range": "favourite", "resolved_at": "2026-10-01T14:03:13.966759Z"}
+{"id": "witkoff-russia", "outcome": 1, "market_price": 0.39, "odds_range": "underdog", "resolved_at": "2026-09-05T18:31:55.48082Z"}
+{"id": "bolojan-out", "outcome": 0, "market_price": 0.065, "odds_range": "low probability", "resolved_at": "2026-10-01T14:03:43.966533Z"}
+{"id": "black-sea-vessel-nov", "outcome": 1, "market_price": 0.695, "odds_range": "favourite", "resolved_at": "2026-11-15T19:39:54Z"}
+{"id": "iran-qatar-oct", "outcome": 0, "market_price": 0.2535, "odds_range": "underdog", "resolved_at": "2026-11-04T01:11:50Z"}
+{"id": "serbia-pres-call-oct", "outcome": 0, "market_price": 0.245, "odds_range": "underdog", "resolved_at": "2026-11-16T07:01:15Z"}
+{"id": "ethiopia-eritrea-oct", "outcome": 0, "market_price": 0.23, "odds_range": "underdog", "resolved_at": "2026-11-10T03:34:14Z"}
+{"id": "greenland-deal-text", "outcome": 1, "market_price": 0.48, "odds_range": "coin flip", "resolved_at": "2026-09-22T17:53:42Z"}
+{"id": "israel-lebanon-meeting-sep", "outcome": 1, "market_price": 0.135, "odds_range": "low probability", "resolved_at": "2026-09-16T04:41:40Z"}
+{"id": "iran-leadership-change-2026-10-31", "outcome": 0, "market_price": 0.0115, "odds_range": "long shot", "resolved_at": "2026-11-01T06:05:26Z"}
+{"id": "us-iran-nuclear-deal-2026-10-31", "outcome": 0, "market_price": 0.013, "odds_range": "long shot", "resolved_at": "2026-11-01T06:03:53Z"}
+{"id": "russia-ukraine-ceasefire-2026-10-31", "outcome": 0, "market_price": 0.021, "odds_range": "long shot", "resolved_at": "2026-11-01T06:03:53Z"}
+{"id": "merz-out-chancellor-2026-10", "outcome": 0, "market_price": 0.0045, "odds_range": "long shot", "resolved_at": "2026-11-01T06:03:50Z"}
+{"id": "iran-invades-kuwait-2026-10", "outcome": 0, "market_price": 0.0275, "odds_range": "long shot", "resolved_at": "2026-11-01T08:59:33Z"}
+{"id": "trump-xi-summit-taiwan-2026-09", "outcome": 0, "market_price": 0.0185, "odds_range": "long shot", "resolved_at": "2026-09-26T09:49:52Z"}
+{"id": "russia-ukraine-peace-deal-2026-10-31", "outcome": 0, "market_price": 0.008, "odds_range": "long shot", "resolved_at": "2026-11-01T06:03:53Z"}
+{"id": "us-ai-safety-executive-order-2026-10", "outcome": 0, "market_price": 0.0295, "odds_range": "long shot", "resolved_at": "2026-11-01T06:18:01Z"}
+{"id": "israel-lebanon-ceasefire-2026-10-31", "outcome": 0, "market_price": 0.0425, "odds_range": "long shot", "resolved_at": "2026-11-05T11:25:41Z"}
+{"id": "scotus-usps-ballot-mail-rules-2026-11", "outcome": 0, "market_price": 0.02, "odds_range": "long shot", "resolved_at": "2026-11-03T05:37:52.344625Z"}
+{"id": "us-governor-california-2026-11-03", "outcome": 0, "market_price": 0.0335, "odds_range": "long shot", "resolved_at": "2026-11-04T07:05:59Z"}
+{"id": "epstein-client-list-release-2026-10", "outcome": 0, "market_price": 0.02, "odds_range": "long shot", "resolved_at": "2026-11-01T06:03:51Z"}
+{"id": "kash-patel-out-2026-10", "outcome": 0, "market_price": 0.02, "odds_range": "long shot", "resolved_at": "2026-11-01T06:03:38Z"}
+{"id": "us-governor-pennsylvania-2026-11-03", "outcome": 0, "market_price": 0.031, "odds_range": "long shot", "resolved_at": "2026-11-04T01:14:10.704217Z"}
+{"id": "israel-withdraws-litani-2026-10", "outcome": 0, "market_price": 0.0075, "odds_range": "long shot", "resolved_at": "2026-11-01T10:44:52Z"}
+{"id": "nvidia-q3-earnings-call-postponed-2026-11", "outcome": 0, "market_price": 0.02, "odds_range": "long shot", "resolved_at": "2026-11-18T15:25:09.572418Z"}
+{"id": "nvidia-next-permanent-ceo-2026-11-20", "outcome": 0, "market_price": 0.01, "odds_range": "long shot", "resolved_at": "2026-11-20T15:53:29.09802Z"}
+{"id": "us-diesel-export-ban-2026", "outcome": 0, "market_price": 0.023, "odds_range": "long shot", "resolved_at": "2026-11-01T08:15:00Z"}
+{"id": "russia-ukraine-energy-ceasefire-2026-11", "outcome": 0, "market_price": 0.034, "odds_range": "long shot", "resolved_at": "2026-11-16T00:03:20Z"}
+{"id": "rubio-out-secstate-2026-11", "outcome": 0, "market_price": 0.0175, "odds_range": "long shot", "resolved_at": "2026-11-16T07:01:14Z"}
+{"id": "france-state-of-siege-2026-11", "outcome": 0, "market_price": 0.0015, "odds_range": "long shot", "resolved_at": "2026-11-16T07:01:14Z"}
+{"id": "ilhan-omar-charged-2026-10", "outcome": 0, "market_price": 0.0355, "odds_range": "long shot", "resolved_at": "2026-11-01T06:03:50Z"}
+{"id": "tesla-spacex-merger-2026-10", "outcome": 0, "market_price": 0.02, "odds_range": "long shot", "resolved_at": "2026-11-01T16:22:38.550143Z"}
+{"id": "mike-johnson-out-speaker-2026-10", "outcome": 0, "market_price": 0.0015, "odds_range": "long shot", "resolved_at": "2026-11-01T06:03:38Z"}
+{"id": "kimi-k4-release-2026-10", "outcome": 0, "market_price": 0.0025, "odds_range": "long shot", "resolved_at": "2026-11-01T06:01:36Z"}
+{"id": "us-federal-gas-tax-suspension-2026-11", "outcome": 0, "market_price": 0.0035, "odds_range": "long shot", "resolved_at": "2026-11-03T07:02:00Z"}
+{"id": "fda-commissioner-overton-confirmation-2026", "outcome": 0, "market_price": 0.0205, "odds_range": "long shot", "resolved_at": "2026-11-01T06:07:56Z"}
+{"id": "powell-leaves-fed-board-2026-10", "outcome": 0, "market_price": 0.019, "odds_range": "long shot", "resolved_at": "2026-11-01T06:21:50Z"}
+{"id": "lisa-cook-out-fed-governor-2026-10", "outcome": 0, "market_price": 0.006, "odds_range": "long shot", "resolved_at": "2026-11-01T06:03:38Z"}
+{"id": "flavio-bolsonaro-charged-2026-10", "outcome": 0, "market_price": 0.045, "odds_range": "long shot", "resolved_at": "2026-11-01T06:10:34Z"}
+{"id": "france-sovereign-downgrade-2026-10", "outcome": 0, "market_price": 0.031, "odds_range": "long shot", "resolved_at": "2026-11-01T06:02:04Z"}
+{"id": "discord-ipo-2026-10", "outcome": 0, "market_price": 0.005, "odds_range": "long shot", "resolved_at": "2026-11-01T06:01:40Z"}
+{"id": "irkutsk-pathogen-named-2026-10", "outcome": 0, "market_price": 0.01, "odds_range": "long shot", "resolved_at": "2026-11-01T15:29:08.494163Z"}
+{"id": "rahul-gandhi-arrest-2026-10", "outcome": 0, "market_price": 0.045, "odds_range": "long shot", "resolved_at": "2026-11-01T06:03:52Z"}
+{"id": "starlink-ipo-2026-10", "outcome": 0, "market_price": 0.005, "odds_range": "long shot", "resolved_at": "2026-11-01T15:28:48.493491Z"}
+{"id": "netanyahu-drops-out-2026-10", "outcome": 0, "market_price": 0.019, "odds_range": "long shot", "resolved_at": "2026-10-27T06:09:09Z"}
+{"id": "canada-us-final-trade-deal-2026-10", "outcome": 0, "market_price": 0.015, "odds_range": "long shot", "resolved_at": "2026-11-01T16:08:33.545477Z"}
+{"id": "anduril-ipo-2026-10", "outcome": 0, "market_price": 0.02, "odds_range": "long shot", "resolved_at": "2026-11-01T15:01:53.54759Z"}
+{"id": "us-debt-limit-increase-2026-10", "outcome": 0, "market_price": 0.03, "odds_range": "long shot", "resolved_at": "2026-11-01T16:24:03.544887Z"}
+{"id": "ecb-rate-decision-2026-10-29", "outcome": 1, "market_price": 0.9685, "odds_range": "near certain", "resolved_at": "2026-10-29T15:18:39Z"}
+{"id": "boe-rate-decision-2026-11-05", "outcome": 1, "market_price": 0.979, "odds_range": "near certain", "resolved_at": "2026-11-05T14:01:35Z"}
+{"id": "boj-rate-decision-2026-09-18", "outcome": 1, "market_price": 0.9835, "odds_range": "near certain", "resolved_at": "2026-09-18T05:02:54Z"}
+{"id": "boe-rate-decision-2026-09-17", "outcome": 1, "market_price": 0.961, "odds_range": "near certain", "resolved_at": "2026-09-17T13:01:09Z"}
+{"id": "ecb-rate-decision-2026-09-10", "outcome": 1, "market_price": 0.9925, "odds_range": "near certain", "resolved_at": "2026-09-10T14:17:22Z"}
+{"id": "gta-6-release-2026-11-19", "outcome": 1, "market_price": 0.99, "odds_range": "near certain", "resolved_at": "2026-11-19T07:28:15.031307Z"}
+{"id": "us-senate-idaho-2026-11-03", "outcome": 1, "market_price": 0.9585, "odds_range": "near certain", "resolved_at": "2026-11-04T09:38:54Z"}
+{"id": "us-senate-north-carolina-2026-11-03", "outcome": 1, "market_price": 0.971, "odds_range": "near certain", "resolved_at": "2026-11-04T04:32:29Z"}
+{"id": "us-governor-new-mexico-2026-11-03", "outcome": 1, "market_price": 0.957, "odds_range": "near certain", "resolved_at": "2026-11-04T06:49:26Z"}
+{"id": "us-senate-south-dakota-2026-11-03", "outcome": 1, "market_price": 0.9515, "odds_range": "near certain", "resolved_at": "2026-11-04T08:08:55Z"}
+{"id": "bank-of-canada-rate-decision-2026-09-02", "outcome": 1, "market_price": 0.9975, "odds_range": "near certain", "resolved_at": "2026-09-02T15:46:30Z"}
+{"id": "snb-rate-decision-2026-09-24", "outcome": 1, "market_price": 0.982, "odds_range": "near certain", "resolved_at": "2026-09-24T09:31:45Z"}
+{"id": "banxico-rate-decision-2026-09-24", "outcome": 1, "market_price": 0.9595, "odds_range": "near certain", "resolved_at": "2026-09-24T21:02:05Z"}
+{"id": "pboc-rate-change-by-2026-09-30", "outcome": 1, "market_price": 0.991, "odds_range": "near certain", "resolved_at": "2026-09-30T18:31:17Z"}
+{"id": "rbnz-rate-decision-2026-09-02", "outcome": 1, "market_price": 0.991, "odds_range": "near certain", "resolved_at": "2026-09-02T04:05:00Z"}
