@@ -20,11 +20,16 @@ that serves `/chat/completions`.
 | `--model ID` | Select one provider model per run. Search requires tool calling. |
 | `--docs facts` | Use saved prompts from `prompts.jsonl.gz`. |
 | `--docs pages` | Include the question's archived text in the prompt. |
-| `--docs search` | Let the model query the local archive and open results. |
+| `--docs search` | Let the model search all local archives and open results. |
+| `--search-scope batch` | Restrict search and page reads to this batch. The default scope is `all`. |
 | `--docs none` | Run without research. This works immediately after import. |
 | `--price` | Show the historical YES price when the batch supplies it. The default hides it. |
 | `--limit N` | Select the first N eligible questions in file order. |
 | `--workers N` | Run up to N questions concurrently. The default is 4. |
+
+A five-question run can use archived pages from any event, including earlier batches.
+A new import can search the existing archive before you build its own pages.
+Shared search runs use `search-all` in their names. Batch-only runs keep the original `search` name.
 
 Backcast saves results under `runs/<batch>/`. Repeat a command to retry missing forecasts.
 Run names combine the model ID (with `/` replaced by `_`), evidence mode, and price setting.

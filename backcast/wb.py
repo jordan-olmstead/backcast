@@ -13,7 +13,7 @@ def budget_left():
     return net.left(HOST)
 
 
-def cdx_list(prefix, frm, to, limit=40000):
+def cdx_list(prefix, frm, to, limit=40000, *, quick=False):
     """First capture (status 200) of every URL under `prefix` with a capture in [frm, to] (YYYYMMDD).
     Returns (rows, status): rows = [(timestamp, original, mimetype)], status = 'ok' | 'truncated' | 'http <code>' | 'budget'."""
     if budget_left() <= 0:
@@ -21,9 +21,10 @@ def cdx_list(prefix, frm, to, limit=40000):
     params = {"url": prefix, "from": frm, "to": to, "filter": "statuscode:200", "collapse": "urlkey",
               "fl": "timestamp,original,mimetype", "output": "json", "limit": str(limit)}
     rec = None
-    for attempt in range(3):
-        rec = net.get(CDX, params=params, tries=1, timeout=80, cache=False)
-        if rec["status"] in (429, -1):
+    # Scheduled collection retries failed sections on the next run.
+    for attempt in range(1 if quick else 3):
+        rec = net.get(CDX, params=params, tries=1, timeout=15 if quick else 80, cache=False)
+        if rec["status"] == 429 or (not quick and rec["status"] == -1):
             time.sleep(60 + 60 * attempt)
             continue
         break

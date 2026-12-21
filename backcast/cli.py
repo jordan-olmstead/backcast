@@ -1,5 +1,6 @@
 """backcast: archived documents for forecasting questions, dated before each question's ask.
 
+  backcast collect [--days N] [--limit N] [--preview]
   backcast import NAME [LINK_OR_ID ...] [--file PATH] [--as-of TIME] [--build]
   backcast spec QUESTIONS.jsonl [-o OUT.jsonl]   draft a search spec for every question without one
   backcast run QUESTIONS.jsonl [--rebuild]       build the packets (resumable; built questions are skipped)
@@ -7,7 +8,7 @@
   backcast report OUT_DIR [QUESTIONS.jsonl]      packet files, reports.jsonl and summary.md
   backcast search --as-of TIME [--question ID] [-k N] QUERY
   backcast read --as-of TIME REF [--offset N]
-  backcast bench run BATCH --model M [--docs facts|pages|search|none] [--price] [--limit N] [--go]
+  backcast bench run BATCH --model M [--docs facts|pages|search|none] [--search-scope all|batch] [--price] [--limit N] [--go]
   backcast bench score BATCH [--price hidden|shown] [--compare A B]
 
 QUESTIONS.jsonl: one JSON object per line with id, question, asked_at (ISO UTC), and optional rules and spec.
@@ -18,7 +19,7 @@ import json
 import os
 import sys
 
-from . import bench, importer, net, packets, search, spec, store
+from . import bench, collector, importer, net, packets, search, spec, store, topics
 
 
 def load(path):
@@ -157,6 +158,15 @@ def cmd_read(a):
 def main(argv=None):
     p = argparse.ArgumentParser(prog="backcast", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("collect", help="discover resolved events and expand the rolling archive")
+    s.add_argument("--days", type=int, default=14, help="look back this many days (default 14)")
+    s.add_argument("--limit", type=int, default=8, help="maximum new events (default 8)")
+    s.add_argument("--max-pages", type=int, default=4, help="listing pages per venue (default 4)")
+    s.add_argument("--venues", nargs="+", choices=collector.SOURCES, default=collector.SOURCES)
+    s.add_argument("--topics", nargs="+", choices=topics.TOPICS, default=list(topics.TOPICS))
+    s.add_argument("--preview", action="store_true", help="list proposed additions without building evidence")
+    s.add_argument("--cached-listings", action="store_true", help="reuse existing URL lists and fetch article text")
+    s.set_defaults(f=collector.collect)
     s = sub.add_parser("import", help="pull binary questions from Kalshi, Metaculus and Polymarket")
     s.add_argument("name", help="local batch name under data/")
     s.add_argument("refs", nargs="*", help="links or venue:ID values")
@@ -177,7 +187,9 @@ def main(argv=None):
     s = b.add_parser("run"); s.add_argument("batch"); s.add_argument("--model", required=True); s.add_argument("--docs", choices=bench.DOCS, default="facts")
     s.add_argument("--price", action="store_true", help="show the market price"); s.add_argument("--limit", type=int)
     s.add_argument("--workers", type=int, default=4); s.add_argument("--go", action="store_true", help="make the paid calls")
-    s.set_defaults(f=lambda a: bench.run(a.batch, a.model, a.docs, a.price, a.limit, a.go, a.workers))
+    s.add_argument("--search-scope", choices=("all", "batch"), default="all",
+                   help="search all local archives (default) or only the selected batch")
+    s.set_defaults(f=lambda a: bench.run(a.batch, a.model, a.docs, a.price, a.limit, a.go, a.workers, a.search_scope))
     s = b.add_parser("score"); s.add_argument("batch"); s.add_argument("--price", choices=("hidden", "shown"))
     s.add_argument("--compare", nargs=2, metavar=("A", "B")); s.set_defaults(f=lambda a: bench.score(a.batch, a.price, a.compare))
     a = p.parse_args(argv)

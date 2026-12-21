@@ -113,12 +113,12 @@ def plan(tags, lo, hi):
     return out
 
 
-def listing(con, prefix, frm, to, limit=40000):
+def listing(con, prefix, frm, to, limit=40000, *, quick=False):
     """List `prefix` on the Wayback Machine once; add its HTML URLs to the `urls` table. Returns the status."""
     row = con.execute('SELECT status FROM listings WHERE prefix=? AND frm=? AND "to"=?', (prefix, frm, to)).fetchone()
     if row and not row["status"].startswith("http") and row["status"] != "budget":
         return row["status"]
-    rows, status = wb.cdx_list(prefix, frm, to, limit=limit)
+    rows, status = wb.cdx_list(prefix, frm, to, limit=limit, quick=quick)
     add = []
     for r in rows:
         ts, u = r[0], r[1].split("?", 1)[0]
@@ -132,7 +132,7 @@ def listing(con, prefix, frm, to, limit=40000):
     return status
 
 
-def ensure_listings(con, questions, log=print):
+def ensure_listings(con, questions, log=print, *, quick=False):
     """Shared listings for every (tag, month) the questions need, each fetched once."""
     need = {}
     for q in questions:
@@ -148,7 +148,7 @@ def ensure_listings(con, questions, log=print):
         if failed[name] >= 2:
             continue
         t0 = time.time()
-        st = listing(con, p, frm, to)
+        st = listing(con, p, frm, to, quick=quick)
         if st.startswith("http") or st == "parse error":
             failed[name] += 1
         if st == "budget":
@@ -175,7 +175,10 @@ def fetch_page(con, u, ts, a_ts, budget):
     """The page of URL `u` (first listed at `ts`) as captured at or before a_ts. Common Crawl first, then Wayback.
     Returns (page row or None, reason). budget: dict with the Wayback fetches left for this question."""
     k = norm_url(u)
-    crawls = cc.overlapping(ts, a_ts)
+    try:
+        crawls = cc.overlapping(ts, a_ts)
+    except (OSError, ValueError):
+        crawls = []
     recs = []
     if crawls:
         try:
@@ -243,7 +246,7 @@ def wiki_page(con, title, asked):
 
 # ---------------------------------------------------------------- packet
 
-def build(con, q, log=print):
+def build(con, q, log=print, *, extra_listings=True, quick=False):
     t0 = time.time()
     sp = q["spec"]
     asked = P(q["asked_at"])
@@ -255,13 +258,13 @@ def build(con, q, log=print):
     off = re.compile(sp["off"]) if sp.get("off") else None
     rep = dict(id=q["id"], asked_at=q["asked_at"], drops=collections.Counter(), by_source=collections.Counter())
     # per-question prefix listings
-    for tmpl, tags in PREFIX_HOSTS:
+    for tmpl, tags in (PREFIX_HOSTS if extra_listings else []):
         if tags is not None and not (tags & set(sp["tags"])):
             continue
         for pfx in sp.get("ap", []):
-            listing(con, tmpl.format(p=pfx), ts14(asked - dt.timedelta(days=LOOKBACK_DAYS))[:8], a_ts[:8], limit=6000)
-    for pfx in sp.get("px", []):
-        listing(con, pfx, ts14(asked - dt.timedelta(days=PX_DAYS))[:8], a_ts[:8], limit=6000)
+            listing(con, tmpl.format(p=pfx), ts14(asked - dt.timedelta(days=LOOKBACK_DAYS))[:8], a_ts[:8], limit=6000, quick=quick)
+    for pfx in (sp.get("px", []) if extra_listings else []):
+        listing(con, pfx, ts14(asked - dt.timedelta(days=PX_DAYS))[:8], a_ts[:8], limit=6000, quick=quick)
     # candidate URLs
     lo_off = ts14(asked - dt.timedelta(days=OFF_DAYS))
     cands = []
