@@ -1,57 +1,61 @@
-# How backcast works
+# How Backcast builds and searches the archive
 
-The retrieval code comes from the November 2026 archive batch, where 148 of 158 packets passed.
+A packet is the set of archived pages selected for one question. In the
+[November batch](../bench/2026-11-22/README.md), 148 of 158 packets passed the checks below.
 
 ## How a packet is built
 
-1. **URL index.** For each month the questions need, backcast lists the URLs that the Wayback Machine first captured
-   in about 200 news-site sections (`backcast/sources.py`). The `urls` table stores the earliest capture of each URL.
-   News URLs usually hold the headline words.
-2. **Candidates.** The question's keywords are matched against the URL paths first captured in the 35 days before
-   the ask. Candidates are ranked by keyword hits and recency, with at most 3 per site.
-3. **Text.** For each candidate, backcast takes the latest Common Crawl capture at or before the ask, or the Wayback
-   capture, and extracts the main text (at most 6,000 characters). It adds the last revision before the ask of up
-   to 3 Wikipedia pages.
-4. **Filters.** Backcast drops off-topic pages, pages with prediction-market or odds text, duplicate wire copies,
-   pages published after the ask and pages published more than 75 days before it.
-5. **Checks.** Every packet page is checked again for its capture time, publisher date and market text, and the
-   dates after the ask in its text are listed. A packet passes with at least 8 pages from at least 5 sites and no
-   failed check.
+1. **Index URLs.** Backcast lists Wayback Machine captures for the months and
+   [news sections](../backcast/sources.py) relevant to the question. It keeps the earliest capture
+   it finds for each URL.
+2. **Select candidates.** Backcast matches keywords against URL paths first captured in the
+   35 days before the forecast. It ranks candidates by keyword hits and recency.
+3. **Extract text.** For each candidate, Backcast tries the latest eligible Common Crawl capture,
+   then Wayback. It extracts up to 6,000 characters per article and adds up to three Wikipedia
+   revisions available at the cutoff.
+4. **Filter.** Backcast checks keywords, duplicate stories, market or odds text, and publication dates.
+   It keeps up to three news articles per host. Standard news articles can be up to 75 days old.
+5. **Check coverage.** A packet passes with at least eight pages from five hosts and no failed
+   page checks. The report flags later dates in the text for review, including planned events.
 
-Every fetched page is stored, including pages that one question rejected, so later questions and the search reuse them.
+## Search terms
 
-## Spec
-
-The spec decides recall. `backcast spec` drafts one from the question text; an agent that knows the question writes a
-better one.
+`backcast spec` drafts a search specification from the question and rules. Review the names,
+abbreviations, and spellings that news sites use in headlines and URLs.
 
 | Field | Meaning |
 |---|---|
-| `tags` | Source tags from `sources.py` (`econ`, `uspol`, `germany`, `mideast`, ...). `global` is always added. |
-| `k1` | Entity words, a regex on URL slugs: `merz\|friedrich-merz\|cdu`. One must be in the URL and the text. |
-| `k2` | Topic words, a regex: `chancellor\|coalition\|resign\|government`. One must be in the URL and the text. |
-| `wiki` | Wikipedia titles: `["Friedrich Merz", "Merz cabinet"]`. |
-| `ap` | URL slug prefixes listed on apnews.com/article/: `["merz", "germany"]`. |
-| `px`, `off` | Optional: an official site prefix to list (`federalreserve.gov/newsevents/pressreleases/*`) and a regex for its pages. |
+| `tags` | Source groups such as `econ`, `uspol`, or `germany`. Each search includes `global`. |
+| `k1` | Entity pattern, e.g. `merz\|friedrich-merz\|cdu`. |
+| `k2` | Topic pattern, e.g. `chancellor\|coalition\|government`. |
+| `wiki` | Wikipedia titles, e.g. `["Friedrich Merz", "Merz cabinet"]`. |
+| `ap` | Slug prefixes for AP and selected regional sources. |
+| `px`, `off` | Extra URL prefixes and a pattern for official pages that bypass the keyword check. |
 
-## Limits
+For news articles, both keyword patterns must match the URL path and the page title or text.
+Local races and smaller countries can have limited coverage. Broad keywords can return unrelated pages.
 
-- Coverage is limited to the listed sections. Local races and small countries can fail, as 9 local elections did
-  in the November batch.
-- URL keyword matching lets in some off-topic pages: in the weaker November packets, about 1 news page in 4.
-- The Wayback Machine limits request rates, so backcast spaces its requests 1.25 seconds apart and caps each run at
-  5,000 (`BACKCAST_WAYBACK_MAX`).
-- The cutoff covers documents only, so a model whose training data runs past the ask can still know the outcome.
+## What the forecasting model can search
 
-## Batch files (`bench/<name>/`)
+In `--docs search` mode the model starts with the question and rules. It can use two tools
+for up to eight rounds.
 
-| File | Contents |
-|---|---|
-| `questions.jsonl` | 148 questions with ask time, rules, event and spec. No outcome or price. |
-| `answers.jsonl` | Outcome and market price at the ask. Scoring reads both; `--price` reads the price. |
-| `packets.jsonl.gz` | The archived pages of each question. |
-| `prompts.jsonl.gz` | The fact prompts of the November run, 136 questions, price hidden and shown. Inkling 2 Small wrote the facts from the packets. |
-| `baselines.jsonl` | The answers of 16 models to those prompts. |
+- `web_search(query)` returns up to six results from the batch's archived pages.
+  SQLite FTS5 matches query terms and ranks results with BM25, weighting titles more heavily than body text.
+- `read_page(url, offset)` returns archived text in chunks of up to 7,000 characters.
 
-Runs are saved in `runs/<name>/`. `data/<name>.db` is built from the packets on first use; point `BACKCAST_DB` at it to
-search the batch from another harness.
+Both tools check capture time and any known publication date against the question's forecast time.
+They exclude failed captures and pages flagged for market text. The model can find eligible pages
+from other questions in the batch. In `pages` mode it sees only its own packet.
+
+A preview with `--docs search` builds a local index. To inspect it from the command line, set
+`BACKCAST_DB` to `data/2026-11-22.db` for the November batch or `data/<name>/search.db` for an import.
+
+```sh
+BACKCAST_DB=data/2026-11-22.db backcast search --as-of 2026-10-25 "Merz coalition"
+```
+
+The date filter applies to archived documents. The venue may have edited the question wording
+after the forecast date.
+
+[Import questions](../backcast/README.md) · [Run an evaluation](../bench/README.md)

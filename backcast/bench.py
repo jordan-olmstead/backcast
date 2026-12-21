@@ -8,6 +8,7 @@ A model forecasts each question with one kind of documents:
 
 Outcomes and prices are in answers.jsonl. Only scoring reads outcomes; a prompt holds the price only with --price."""
 import collections
+from contextlib import closing
 import concurrent.futures as cf
 import gzip
 import json
@@ -46,10 +47,24 @@ def by_id(path):
 
 
 def database(batch):
-    """The batch's own database (data/<name>.db), built from its packets on first use. Returns the path."""
+    """Build the batch search index from passing packets and return its path."""
     path = os.path.join(net.HOME, os.path.basename(os.path.normpath(batch)) + ".db")
+    packet_path = os.path.join(batch, "packets.jsonl.gz")
+    imported = os.path.isfile(os.path.join(batch, "archive.db"))
+    if imported:
+        path = os.path.join(batch, "search.db")
     con = store.connect(path)
-    packs = by_id(os.path.join(batch, "packets.jsonl.gz"))
+    packs = by_id(packet_path)
+    if imported:
+        # An edited spec can change the pages even when the question count is unchanged.
+        con.execute("CREATE TABLE IF NOT EXISTS indexed (version INTEGER)")
+        version = os.stat(packet_path).st_mtime_ns
+        if not con.execute("SELECT 1 FROM indexed WHERE version=?", (version,)).fetchone():
+            con.execute("DELETE FROM indexed")
+            con.execute("INSERT INTO indexed VALUES (?)", (version,))
+            con.execute("DELETE FROM packet")
+            con.execute("DELETE FROM pages")
+            con.execute("INSERT INTO pages_fts(pages_fts) VALUES ('rebuild')")
     if con.execute("SELECT COUNT(DISTINCT question_id) FROM packet").fetchone()[0] != len(packs):
         for q in rows(os.path.join(batch, "questions.jsonl")):
             store.put_question(con, q)
@@ -63,7 +78,7 @@ def database(batch):
                                     text=g["text"], method=g["method"], status="ok",
                                     market_text=extract.has_forecast_text((g["title"] or "") + "\n" + g["text"]))
                 con.execute("INSERT OR IGNORE INTO packet VALUES (?,?,?)", (qid, pg["id"], i))
-        con.commit()
+    con.commit()
     con.close()
     return path
 
@@ -146,18 +161,37 @@ def forecast(con, q, msgs, model, docs, key, send=call):
 
 def run(batch, model, docs, show_price=False, limit=None, go=False, workers=4):
     qs = rows(os.path.join(batch, "questions.jsonl"))
-    prompts = by_id(os.path.join(batch, "prompts.jsonl.gz")) if docs == "facts" else {}
+    prompt_path = os.path.join(batch, "prompts.jsonl.gz")
+    packet_path = os.path.join(batch, "packets.jsonl.gz")
+    if docs == "facts" and not os.path.isfile(prompt_path):
+        sys.exit("no saved facts in this batch, use --docs pages, search or none")
+    prompts = by_id(prompt_path) if docs == "facts" else {}
     if docs == "facts":
         qs = [q for q in qs if q["id"] in prompts]
+    db = None
+    if docs in ("pages", "search"):
+        if not os.path.isfile(packet_path):
+            sys.exit(f"build evidence first: backcast import {os.path.basename(os.path.normpath(batch))} --build")
+        db = database(batch)
+        with closing(store.connect(db)) as conn:
+            available = {r[0] for r in conn.execute("SELECT DISTINCT question_id FROM packet")}
+        if len(available) != len(qs):
+            print(f"{len(available)} of {len(qs)} questions have passing packets")
+        qs = [q for q in qs if q["id"] in available]
+        if not qs:
+            sys.exit("no passing packets in this batch")
     qs = qs[:limit]
-    prices = {i: a["market_price"] for i, a in by_id(os.path.join(batch, "answers.jsonl")).items()} if show_price else {}
-    db = database(batch)
+    prices = {i: a.get("market_price") for i, a in by_id(os.path.join(batch, "answers.jsonl")).items()} if show_price else {}
+    if show_price and any(prices.get(q["id"]) is None for q in qs):
+        sys.exit("--price requires a historical YES price for each selected question")
     name = f"{model.replace('/', '_')}.{docs}.{'shown' if show_price else 'hidden'}"
     path = os.path.join("runs", os.path.basename(os.path.normpath(batch)), name + ".jsonl")
     done = {r["id"] for r in rows(path) if r["probability"] is not None} if os.path.exists(path) else set()
     todo = [q for q in qs if q["id"] not in done]
-    con = store.connect(db)
+    con = store.connect(db) if db else None
     msgs = {q["id"]: messages(q, docs, prices.get(q["id"]), prompts.get(q["id"]), con) for q in todo}
+    if con:
+        con.close()
     chars = sum(len(m["content"]) for ms in msgs.values() for m in ms)
     print(f"{name}: {len(qs)} questions, {len(done)} done, {len(todo)} to ask; about {chars // 4:,} input tokens"
           + (" before tool results" if docs == "search" else "") + f", at most {MAX_TOKENS:,} output tokens per call")
@@ -170,11 +204,12 @@ def run(batch, model, docs, show_price=False, limit=None, go=False, workers=4):
     lock = threading.Lock()
 
     def one(q):
-        c = store.connect(db)
+        c = store.connect(db) if docs == "search" else None
         try:
             return forecast(c, q, msgs[q["id"]], model, docs, key)
         finally:
-            c.close()
+            if c:
+                c.close()
 
     with cf.ThreadPoolExecutor(workers) as ex, open(path, "a", encoding="utf-8") as f:
         futures = {ex.submit(one, q): q["id"] for q in todo}
@@ -194,13 +229,14 @@ def run(batch, model, docs, show_price=False, limit=None, go=False, workers=4):
 def forecasts(batch):
     """{name: {question id: probability}}: the saved November answers, then every run in runs/<batch>/."""
     out = collections.defaultdict(dict)
-    for r in rows(os.path.join(batch, "baselines.jsonl")):
+    baseline = os.path.join(batch, "baselines.jsonl")
+    for r in rows(baseline) if os.path.isfile(baseline) else []:
         out[f"{r['model']} (Nov) facts.{r['price']}"][r["id"]] = r["probability"]
     d = os.path.join("runs", os.path.basename(os.path.normpath(batch)))
     for fn in sorted(os.listdir(d)) if os.path.isdir(d) else []:
         if fn.endswith(".jsonl"):
             for r in rows(os.path.join(d, fn)):
-                if r["probability"] is not None:
+                if r.get("probability") is not None:
                     out[fn[:-6]][r["id"]] = r["probability"]
     return out
 
@@ -226,21 +262,33 @@ def brier_gap(a, b, answers, events, reps=2000, seed=0):
 def score(batch, price=None, compare=None):
     ans = by_id(os.path.join(batch, "answers.jsonl"))
     events = {q["id"]: q["event"] for q in rows(os.path.join(batch, "questions.jsonl"))}
-    market = {i: a["market_price"] for i, a in ans.items()}
-    fs = forecasts(batch)
+    ans = {i: a for i, a in ans.items() if a.get("outcome") in (0, 1)}
+    if not ans:
+        sys.exit("no binary outcomes available for scoring")
+    market = {i: a["market_price"] for i, a in ans.items() if a.get("market_price") is not None}
+    fs = {name: {i: p for i, p in f.items() if i in ans} for name, f in forecasts(batch).items()}
     if compare:
         missing = [n for n in compare if n not in fs]
         if missing:
             sys.exit(f"no forecasts named {missing}; names are in the first column of `backcast bench score`")
-        gap, lo, hi, n = brier_gap(fs[compare[0]], fs[compare[1]], ans, events)
+        result = brier_gap(fs[compare[0]], fs[compare[1]], ans, events)
+        if not result:
+            sys.exit("no shared resolved questions")
+        gap, lo, hi, n = result
         print(f"Brier of A minus B on {n} shared questions: {gap:+.4f} (95% interval {lo:+.4f} to {hi:+.4f}); below 0 means A is better")
         return
     print(f"{'forecaster':48s} {'n':>4s} {'Brier':>7s} {'market':>7s} {'gap':>8s}  95% interval of the gap")
     table = []
     for name, f in fs.items():
-        if price and not name.endswith("." + price):
+        if not f or (price and not name.endswith("." + price)):
             continue
-        gap, lo, hi, n = brier_gap(f, market, ans, events)
-        table.append((sum((p - ans[i]["outcome"]) ** 2 for i, p in f.items()) / n, name, n, gap, lo, hi))
-    for b, name, n, gap, lo, hi in sorted(table):
-        print(f"{name:48s} {n:4d} {b:7.4f} {b - gap:7.4f} {gap:+8.4f}  {lo:+.4f} to {hi:+.4f}")
+        b = sum((p - ans[i]["outcome"]) ** 2 for i, p in f.items()) / len(f)
+        stats = "    n/a"
+        if f.keys() <= market.keys():
+            gap, lo, hi, _ = brier_gap(f, market, ans, events)
+            stats = f"{b - gap:7.4f} {gap:+8.4f}  {lo:+.4f} to {hi:+.4f}"
+        table.append((b, name, len(f), stats))
+    for b, name, n, stats in sorted(table):
+        print(f"{name:48s} {n:4d} {b:7.4f} {stats}")
+    if not table:
+        print("No forecasts with binary outcomes yet.")
