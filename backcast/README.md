@@ -43,7 +43,7 @@ backcast bench run data/september --model openai/gpt-4o-mini --docs pages --limi
 ```
 
 You can also add `--build` to the initial import. Backcast drafts search terms, retrieves archived
-pages, and saves passing packets in `packets.jsonl.gz`. The `pages` and `search` modes use those packets.
+pages, and saves passing packets in `packets.jsonl.gz`. The `pages` mode and batch-only search use those packets. Shared search can also use existing archives.
 For sparse results, edit the [search terms](../docs/how-it-works.md) in `questions.jsonl`
 and run `backcast import september --rebuild`.
 

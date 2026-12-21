@@ -3,7 +3,7 @@
 A model forecasts each question with one kind of documents:
   facts    dated facts that a small model wrote from the packet (prompts.jsonl.gz, the prompts of the November run)
   pages    the packet's pages in the prompt
-  search   no documents in the prompt; the model calls web_search and read_page over the batch, as of the ask
+  search   no documents in the prompt; the model calls web_search and read_page over the archive, as of the ask
   none     the question only
 
 Outcomes and prices are in answers.jsonl. Only scoring reads outcomes; a prompt holds the price only with --price."""
@@ -21,7 +21,7 @@ import time
 
 import requests
 
-from . import extract, net, packets, search, store
+from . import extract, library, net, packets, search, store
 
 DOCS = ("facts", "pages", "search", "none")
 MAX_TOOL_ROUNDS = 8
@@ -159,7 +159,7 @@ def forecast(con, q, msgs, model, docs, key, send=call):
     return out
 
 
-def run(batch, model, docs, show_price=False, limit=None, go=False, workers=4):
+def run(batch, model, docs, show_price=False, limit=None, go=False, workers=4, search_scope="all"):
     qs = rows(os.path.join(batch, "questions.jsonl"))
     prompt_path = os.path.join(batch, "prompts.jsonl.gz")
     packet_path = os.path.join(batch, "packets.jsonl.gz")
@@ -169,7 +169,15 @@ def run(batch, model, docs, show_price=False, limit=None, go=False, workers=4):
     if docs == "facts":
         qs = [q for q in qs if q["id"] in prompts]
     db = None
-    if docs in ("pages", "search"):
+    shared = docs == "search" and search_scope == "all"
+    if shared:
+        db = library.database(batch)
+        with closing(store.connect(db)) as conn:
+            count = conn.execute("SELECT COUNT(*) FROM pages").fetchone()[0]
+        if not count:
+            sys.exit("no archived pages available, run backcast collect or build a packet")
+        print(f"Searching across batches: {count:,} archived pages before applying each question's cutoff")
+    elif docs in ("pages", "search"):
         if not os.path.isfile(packet_path):
             sys.exit(f"build evidence first: backcast import {os.path.basename(os.path.normpath(batch))} --build")
         db = database(batch)
@@ -184,7 +192,8 @@ def run(batch, model, docs, show_price=False, limit=None, go=False, workers=4):
     prices = {i: a.get("market_price") for i, a in by_id(os.path.join(batch, "answers.jsonl")).items()} if show_price else {}
     if show_price and any(prices.get(q["id"]) is None for q in qs):
         sys.exit("--price requires a historical YES price for each selected question")
-    name = f"{model.replace('/', '_')}.{docs}.{'shown' if show_price else 'hidden'}"
+    mode = "search-all" if shared else docs
+    name = f"{model.replace('/', '_')}.{mode}.{'shown' if show_price else 'hidden'}"
     path = os.path.join("runs", os.path.basename(os.path.normpath(batch)), name + ".jsonl")
     done = {r["id"] for r in rows(path) if r["probability"] is not None} if os.path.exists(path) else set()
     todo = [q for q in qs if q["id"] not in done]

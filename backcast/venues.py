@@ -4,6 +4,7 @@ import datetime as dt
 import json
 import os
 import re
+from pathlib import Path
 from typing import NamedTuple
 from urllib.parse import parse_qs, urlsplit
 
@@ -48,10 +49,21 @@ def reference(value):
     raise ValueError("use a link, metaculus:POST_ID, kalshi:TICKER or polymarket:MARKET_ID")
 
 
+def metaculus_token():
+    """Scheduled runs can read a token file without exporting a login shell environment."""
+    token = os.environ.get("METACULUS_TOKEN") or os.environ.get("METACULUS_API_TOKEN")
+    if token:
+        return token.strip()
+    try:
+        return (Path(net.HOME) / "metaculus.token").read_text(encoding="utf-8").strip()
+    except FileNotFoundError:
+        return ""
+
+
 def get(url, params=None, *, optional=False):
     headers = {}
     if url.startswith(METACULUS + "/"):
-        token = os.environ.get("METACULUS_TOKEN") or os.environ.get("METACULUS_API_TOKEN")
+        token = metaculus_token()
         if not token:
             raise ValueError("set METACULUS_TOKEN to import Metaculus posts")
         headers["Authorization"] = f"Token {token}"
@@ -108,17 +120,22 @@ def record(market, as_of):
 
 
 def metaculus(key):
-    post = get(f"{METACULUS}/{key}/")
+    for market, _ in metaculus_questions(key, get(f"{METACULUS}/{key}/")):
+        yield market
+
+
+def metaculus_questions(key, post):
     group = post.get("group_of_questions") or {}
     items = [post["question"]] if post.get("question") else group.get("questions", [])
     for q in items:
         if q.get("type") != "binary":
             continue
         rules = [q.get(k) or group.get(k) for k in ("resolution_criteria", "fine_print")]
-        yield Market("metaculus", q["id"], key, f"https://www.metaculus.com/questions/{key}/",
-                     q.get("title") or post.get("title"), rules, q.get("open_time") or post.get("open_time"),
-                     q.get("actual_close_time"), {"yes": 1, "no": 0}.get(q.get("resolution")),
-                     q.get("actual_resolve_time") or q.get("resolution_set_time"))
+        market = Market("metaculus", q["id"], key, f"https://www.metaculus.com/questions/{key}/",
+                        q.get("title") or post.get("title"), rules, q.get("open_time") or post.get("open_time"),
+                        q.get("actual_close_time"), {"yes": 1, "no": 0}.get(q.get("resolution")),
+                        q.get("actual_resolve_time") or q.get("resolution_set_time"))
+        yield market, q
 
 
 def kalshi_markets(key):
@@ -142,17 +159,23 @@ def kalshi_markets(key):
 
 def kalshi(key):
     for m in kalshi_markets(key):
-        if m.get("market_type") != "binary":
-            continue
-        event = m["event_ticker"]
-        url = f"https://kalshi.com/markets/{event.split('-')[0].lower()}/{event.lower()}?marketTicker={m['ticker']}"
-        title = m.get("title") or event
-        yes = m.get("yes_sub_title")
-        if yes and yes.lower() not in title.lower():
-            title += f" (YES = {yes})"
-        outcome = {"yes": 1, "no": 0}.get(m.get("result")) if m.get("status") == "finalized" else None
-        yield Market("kalshi", m["ticker"], event, url, title, [m.get("rules_primary"), m.get("rules_secondary")],
-                     m.get("open_time"), m.get("close_time"), outcome, m.get("settlement_ts"))
+        market = kalshi_market(m)
+        if market:
+            yield market
+
+
+def kalshi_market(m):
+    if m.get("market_type") != "binary":
+        return None
+    event = m["event_ticker"]
+    url = f"https://kalshi.com/markets/{event.split('-')[0].lower()}/{event.lower()}?marketTicker={m['ticker']}"
+    title = m.get("title") or event
+    yes = m.get("yes_sub_title")
+    if yes and yes.lower() not in title.lower():
+        title += f" (YES = {yes})"
+    outcome = {"yes": 1, "no": 0}.get(m.get("result")) if m.get("status") == "finalized" else None
+    return Market("kalshi", m["ticker"], event, url, title, [m.get("rules_primary"), m.get("rules_secondary")],
+                  m.get("open_time"), m.get("close_time"), outcome, m.get("settlement_ts"))
 
 
 def array(value):
@@ -166,22 +189,31 @@ def polymarket(key, event=False):
         path = key if key.isdigit() else f"slug/{key}"
         items = [get(f"{GAMMA}/markets/{path}")]
     for m in items:
-        labels = [x.lower() for x in array(m.get("outcomes"))]
-        if sorted(labels) != ["no", "yes"]:
-            continue
-        parent = key if event else ((m.get("events") or [{}])[0].get("slug") or m["slug"])
-        url = f"https://polymarket.com/event/{parent}"
-        if parent != m["slug"]:
-            url += "/" + m["slug"]
-        outcome = None
-        if m.get("closed") and m.get("umaResolutionStatus") == "resolved":
-            prices = [float(x) for x in array(m.get("outcomePrices"))]
-            if sorted(prices) == [0, 1]:
-                outcome = int(prices[labels.index("yes")])
-        closed = m.get("closedTime") if m.get("closed") else None
-        yield Market("polymarket", m["id"], parent, url, m["question"], [m.get("description")],
-                     m.get("startDate") or m.get("acceptingOrdersTimestamp"), closed, outcome,
-                     closed if outcome is not None else None)
+        market = polymarket_market(m, key if event else None)
+        if market:
+            yield market
+
+
+def polymarket_market(m, parent=None):
+    labels = [x.lower() for x in array(m.get("outcomes"))]
+    if sorted(labels) != ["no", "yes"]:
+        return None
+    parent = parent or (m.get("events") or [{}])[0].get("slug") or m["slug"]
+    url = f"https://polymarket.com/event/{parent}"
+    if parent != m["slug"]:
+        url += "/" + m["slug"]
+    outcome = None
+    # Current and legacy Gamma records use different resolution status fields.
+    statuses = {m[k] for k in ("resolutionStatus", "umaResolutionStatus") if m.get(k)}
+    settled = statuses == {"resolved"} or (not statuses and m.get("automaticallyResolved") is True)
+    closed = m.get("closedTime") if m.get("closed") else None
+    if closed and settled:
+        prices = [float(x) for x in array(m.get("outcomePrices"))]
+        if sorted(prices) == [0, 1]:
+            outcome = int(prices[labels.index("yes")])
+    return Market("polymarket", m["id"], parent, url, m["question"], [m.get("description")],
+                  m.get("startDate") or m.get("acceptingOrdersTimestamp"), closed, outcome,
+                  closed if outcome is not None else None)
 
 
 def fetch(value):

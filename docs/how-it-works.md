@@ -40,19 +40,22 @@ Local races and smaller countries can have limited coverage. Broad keywords can 
 In `--docs search` mode the model starts with the question and rules. It can use two tools
 for up to eight rounds.
 
-- `web_search(query)` returns up to six results from the batch's archived pages.
+- `web_search(query)` returns up to six results from the selected archive.
   SQLite FTS5 matches query terms and ranks results with BM25, weighting titles more heavily than body text.
 - `read_page(url, offset)` returns archived text in chunks of up to 7,000 characters.
 
 Both tools check capture time and any known publication date against the question's forecast time.
-They exclude failed captures and pages flagged for market text. The model can find eligible pages
-from other questions in the batch. In `pages` mode it sees only its own packet.
+They exclude failed captures and pages flagged for market text. The shared index combines
+archived pages from the selected batch, `bench/*`, `data/*`, and `data/backcast.db`. It deduplicates
+captures and excludes answer files, model responses, and saved prompts.
 
-A preview with `--docs search` builds a local index. To inspect it from the command line, set
-`BACKCAST_DB` to `data/2026-11-22.db` for the November batch or `data/<name>/search.db` for an import.
+Use `--search-scope batch` to reproduce the older behavior with only that batch's packets.
+In `pages` mode the model sees only its own packet.
+
+A preview with `--docs search` builds the shared index. Inspect it from the command line with
 
 ```sh
-BACKCAST_DB=data/2026-11-22.db backcast search --as-of 2026-10-25 "Merz coalition"
+BACKCAST_DB=data/cache/library.db backcast search --as-of 2026-10-25 "Merz coalition"
 ```
 
 The date filter applies to archived documents. The venue may have edited the question wording

@@ -22,6 +22,8 @@ def save(path, rows):
 def collect(name, refs, as_of):
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*", name) or name in ("cache", "backcast"):
         sys.exit("choose a batch name with letters, digits, hyphens or underscores")
+    if name == "rolling":
+        sys.exit("rolling is reserved for backcast collect")
     batch = Path(net.HOME) / name
     qfile, afile = batch / "questions.jsonl", batch / "answers.jsonl"
     if (Path("bench") / name).exists() or (batch.exists() and not (qfile.is_file() and afile.is_file())):
