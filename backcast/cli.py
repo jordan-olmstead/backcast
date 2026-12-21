@@ -1,5 +1,6 @@
 """backcast: archived documents for forecasting questions, dated before each question's ask.
 
+  backcast import NAME [LINK_OR_ID ...] [--file PATH] [--as-of TIME] [--build]
   backcast spec QUESTIONS.jsonl [-o OUT.jsonl]   draft a search spec for every question without one
   backcast run QUESTIONS.jsonl [--rebuild]       build the packets (resumable; built questions are skipped)
   backcast status [QUESTIONS.jsonl]              one line per question
@@ -17,7 +18,7 @@ import json
 import os
 import sys
 
-from . import bench, net, packets, search, spec, store
+from . import bench, importer, net, packets, search, spec, store
 
 
 def load(path):
@@ -54,14 +55,16 @@ def cmd_spec(a):
 
 
 def cmd_run(a):
-    qs = with_specs(load(a.questions))
-    con = store.connect()
+    build_questions(with_specs(load(a.questions)), store.connect(), a.rebuild)
+
+
+def build_questions(qs, con, rebuild=False):
     for q in qs:
         store.put_question(con, q)
     con.commit()
     done = {r["question_id"] for r in con.execute("SELECT question_id FROM reports")}
-    todo = [q for q in qs if a.rebuild or q["id"] not in done]
-    print(f"{len(qs)} questions, {len(todo)} to build; database {store.DB}", flush=True)
+    todo = [q for q in qs if rebuild or q["id"] not in done]
+    print(f"{len(qs)} questions, {len(todo)} to build; database {con.execute('PRAGMA database_list').fetchone()[2]}", flush=True)
     if not todo:
         return
     packets.ensure_listings(con, todo, log=lambda s: print(s, flush=True))
@@ -72,6 +75,27 @@ def cmd_run(a):
               f"{rep['by_source']} {rep['seconds']}s wayback {net.count('web.archive.org')}", flush=True)
     n = con.execute("SELECT COUNT(*) FROM reports WHERE passed = 1 AND question_id IN (%s)" % ",".join("?" * len(qs)), [q["id"] for q in qs]).fetchone()[0]
     print(f"DONE {n}/{len(qs)} questions pass", flush=True)
+
+
+def cmd_import(a):
+    refs = list(a.refs)
+    if a.file:
+        refs.extend(s for line in a.file if (s := line.strip()) and not s.startswith("#"))
+    if not refs and not (a.build or a.rebuild):
+        sys.exit("provide market links or IDs, or --file PATH")
+    batch, failed = importer.collect(a.name, refs, a.as_of)
+    if a.build or a.rebuild:
+        qfile = batch / "questions.jsonl"
+        qs = with_specs(load(qfile))
+        importer.save(qfile, qs)
+        con = store.connect(batch / "archive.db")
+        try:
+            build_questions(qs, con, a.rebuild)
+            importer.export_packets(batch, con)
+        finally:
+            con.close()
+    if failed:
+        sys.exit("some inputs failed, successful imports were saved")
 
 
 def _reports(con, qs=None):
@@ -133,6 +157,14 @@ def cmd_read(a):
 def main(argv=None):
     p = argparse.ArgumentParser(prog="backcast", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("import", help="pull binary questions from Kalshi, Metaculus and Polymarket")
+    s.add_argument("name", help="local batch name under data/")
+    s.add_argument("refs", nargs="*", help="links or venue:ID values")
+    s.add_argument("-f", "--file", type=argparse.FileType("r"), help="one reference per line, - for stdin")
+    s.add_argument("--as-of", help="forecast cutoff in UTC (default: each market's opening time)")
+    s.add_argument("--build", action="store_true", help="also retrieve archived evidence")
+    s.add_argument("--rebuild", action="store_true", help="refresh the archive after editing specs")
+    s.set_defaults(f=cmd_import)
     s = sub.add_parser("spec"); s.add_argument("questions"); s.add_argument("-o"); s.set_defaults(f=cmd_spec)
     s = sub.add_parser("run"); s.add_argument("questions"); s.add_argument("--rebuild", action="store_true"); s.set_defaults(f=cmd_run)
     s = sub.add_parser("status"); s.add_argument("questions", nargs="?"); s.set_defaults(f=cmd_status)
