@@ -1,0 +1,98 @@
+# .github/workflows/linear-issues.yml
+name: Copy new issues to Linear
+
+on:
+  issues:
+    types: [opened]
+
+permissions: {}
+
+concurrency:
+  group: linear-issue-${{ github.event.issue.number }}
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Create the Linear issue
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          LINEAR_TEAM_KEY: QUO
+          LINEAR_PROJECT_ID: 6c7d5deb-e3e1-4d68-8c5c-e547e34491c2
+        shell: python
+        run: |
+          # Issue text comes from the public, so it is read from the event file
+          # as data and never placed in this script or in a shell command.
+          import json, os, re, sys, urllib.error, urllib.request
+
+          key = os.environ.get("LINEAR_API_KEY")
+          if not key:
+              sys.exit("The LINEAR_API_KEY repository secret is missing.")
+
+          def linear(query, **variables):
+              request = urllib.request.Request(
+                  os.environ.get("LINEAR_API_URL", "https://api.linear.app/graphql"),
+                  data=json.dumps({"query": query, "variables": variables}).encode(),
+                  headers={"Content-Type": "application/json", "Authorization": key},
+              )
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      result = json.load(response)
+              except urllib.error.HTTPError as error:
+                  sys.exit(f"Linear returned HTTP {error.code}.")
+              if result.get("errors"):
+                  sys.exit("Linear error: " + json.dumps([e.get("message") for e in result["errors"]]))
+              return result["data"]
+
+          with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
+              issue = json.load(f)["issue"]
+          url, title = issue["html_url"], issue["title"]
+
+          # A rerun must not create a second Linear issue.
+          found = linear(
+              """query($url: String!, $team: String!) {
+                attachmentsForURL(url: $url) { nodes { issue { identifier } } }
+                issues(filter: {description: {contains: $url}}, includeArchived: true, first: 50) {
+                  nodes { identifier description }
+                }
+                teams(filter: {key: {eq: $team}}) {
+                  nodes { id states(filter: {type: {eq: "backlog"}}) { nodes { id } } }
+                }
+              }""",
+              url=url, team=os.environ["LINEAR_TEAM_KEY"],
+          )
+          # The lookahead keeps issue 1 from matching the link to issue 10.
+          exact = re.compile(re.escape(url) + r"(?![0-9])")
+          existing = [n["issue"]["identifier"] for n in found["attachmentsForURL"]["nodes"]]
+          existing += [n["identifier"] for n in found["issues"]["nodes"] if exact.search(n["description"] or "")]
+          if existing:
+              print("Already in Linear:", existing[0])
+              sys.exit(0)
+
+          if not found["teams"]["nodes"]:
+              sys.exit("The Linear key cannot see the team.")
+          team = found["teams"]["nodes"][0]
+          fields = {
+              "teamId": team["id"],
+              "projectId": os.environ["LINEAR_PROJECT_ID"],
+              "title": title,
+              "description": f"Opened on GitHub: {url}",
+          }
+          if team["states"]["nodes"]:
+              fields["stateId"] = team["states"]["nodes"][0]["id"]
+          created = linear(
+              """mutation($input: IssueCreateInput!) {
+                issueCreate(input: $input) { success issue { id identifier } }
+              }""",
+              input=fields,
+          )["issueCreate"]
+          if not created["success"]:
+              sys.exit("Linear did not create the issue.")
+          linear(
+              """mutation($input: AttachmentCreateInput!) {
+                attachmentCreate(input: $input) { success }
+              }""",
+              input={"issueId": created["issue"]["id"], "title": "GitHub issue", "url": url},
+          )
+          print("Created", created["issue"]["identifier"])
